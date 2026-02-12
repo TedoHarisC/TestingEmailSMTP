@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMTP Email Tester</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .divider {
+            border-top: 2px solid #e0e0e0;
+            margin: 30px 0;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 SMTP Email Tester</h1>
+        <p class="subtitle">Test koneksi dan pengiriman email SMTP Anda</p>
+
+        <div id="alertBox" class="alert"></div>
+
+        <form id="smtpForm">
+            <div class="section-title">Konfigurasi SMTP</div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label for="smtpHost">SMTP Host *</label>
+                    <input type="text" id="smtpHost" placeholder="smtp.gmail.com" required>
+                    <div class="small-text">Contoh: smtp.gmail.com, smtp.office365.com</div>
+                </div>
+                <div class="form-group">
+                    <label for="smtpPort">Port *</label>
+                    <input type="number" id="smtpPort" placeholder="587" value="587" required>
+                    <div class="small-text">587 (TLS) atau 465 (SSL)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="smtpUsername">SMTP Username *</label>
+                <input type="text" id="smtpUsername" placeholder="cmlegjodz1ghlqq07tp5ufxxb atau email@domain.com" required>
+                <div class="small-text">Isi dengan username SMTP atau email tergantung provider</div>
+            </div>
+
+            <div class="form-group">
+                <label for="smtpPassword">Password / App Password *</label>
+                <input type="password" id="smtpPassword" placeholder="Password Anda" required>
+                <div class="small-text">Gunakan App Password untuk Gmail</div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="useSSL">
+                <label for="useSSL">Gunakan SSL (Port 465)</label>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-title">Detail Email</div>
+
+            <div class="form-group">
+                <label for="fromEmail">Dari (From) *</label>
+                <input type="email" id="fromEmail" placeholder="sender@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fromName">Nama Pengirim</label>
+                <input type="text" id="fromName" placeholder="Nama Anda">
+            </div>
+
+            <div class="form-group">
+                <label for="toEmail">Kepada (To) *</label>
+                <input type="email" id="toEmail" placeholder="recipient@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject *</label>
+                <input type="text" id="subject" placeholder="Test Email dari SMTP Tester" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Pesan *</label>
+                <textarea id="message" placeholder="Masukkan isi pesan email Anda..." required>Ini adalah test email dari SMTP Tester.
+
+Jika Anda menerima email ini, berarti konfigurasi SMTP Anda sudah benar!
+
+Terima kasih.</textarea>
+            </div>
+
+            <button type="submit" id="sendBtn">
+                Kirim Email Test
+            </button>
+            
+            <button type="button" id="testConnectionBtn" style="margin-top: 10px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                Test Koneksi SMTP
+            </button>
+        </form>
+        
+        <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 8px; font-size: 13px; color: #666;">
+            <strong>📝 Cara Menggunakan:</strong><br>
+            1. Install Node.js di komputer Anda<br>
+            2. Jalankan: <code style="background: #fff; padding: 2px 6px; border-radius: 3px;">npm install</code><br>
+            3. Jalankan: <code style="background: #fff; padding: 2px 6px; border-radius: 3px;">npm start</code><br>
+            4. Buka <code style="background: #fff; padding: 2px 6px; border-radius: 3px;">http://localhost:3000</code> di browser
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Toggle SSL checkbox behavior
+            $('#useSSL').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#smtpPort').val('465');
+                } else {
+                    $('#smtpPort').val('587');
+                }
+            });
+
+            // Auto-fill from email with username only if it looks like an email
+            $('#smtpUsername').blur(function() {
+                var username = $(this).val();
+                if ($('#fromEmail').val() === '' && username.includes('@')) {
+                    $('#fromEmail').val(username);
+                }
+            });
+
+            // Show alert function
+            function showAlert(message, type) {
+                const alertBox = $('#alertBox');
+                alertBox.removeClass('alert-success alert-error alert-info');
+                alertBox.addClass('alert-' + type);
+                alertBox.html(message);
+                alertBox.show();
+                
+                // Auto hide after 5 seconds for success messages
+                if (type === 'success') {
+                    setTimeout(function() {
+                        alertBox.fadeOut();
+                    }, 5000);
+                }
+            }
+            
+            // Test SMTP Connection
+            $('#testConnectionBtn').click(function() {
+                const testBtn = $(this);
+                const originalText = testBtn.html();
+                
+                testBtn.prop('disabled', true);
+                testBtn.html('<span class="loading"></span>Testing connection...');
+                $('#alertBox').hide();
+                
+                const connectionData = {
+                    smtpHost: $('#smtpHost').val(),
+                    smtpPort: $('#smtpPort').val(),
+                    smtpUsername: $('#smtpUsername').val(),
+                    smtpPassword: $('#smtpPassword').val(),
+                    useSSL: $('#useSSL').is(':checked')
+                };
+                
+                $.ajax({
+                    url: 'http://localhost:3000/api/test-smtp',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(connectionData),
+                    success: function(response) {
+                        testBtn.prop('disabled', false);
+                        testBtn.html(originalText);
+                        
+                        if (response.success) {
+                            showAlert('✅ ' + response.message, 'success');
+                        } else {
+                            showAlert('❌ ' + response.message, 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        testBtn.prop('disabled', false);
+                        testBtn.html(originalText);
+                        showAlert('❌ Tidak dapat terhubung ke server backend. Pastikan server Node.js sudah berjalan di http://localhost:3000', 'error');
+                    }
+                });
+            });
+
+            // Form submission
+            $('#smtpForm').submit(function(e) {
+                e.preventDefault();
+                
+                const sendBtn = $('#sendBtn');
+                const originalText = sendBtn.html();
+                
+                // Disable button and show loading
+                sendBtn.prop('disabled', true);
+                sendBtn.html('<span class="loading"></span>Mengirim email...');
+                
+                // Hide previous alerts
+                $('#alertBox').hide();
+                
+                // Get form values
+                const smtpHost = $('#smtpHost').val();
+                const smtpPort = $('#smtpPort').val();
+                const username = $('#smtpUsername').val();
+                const password = $('#smtpPassword').val();
+                const useSSL = $('#useSSL').is(':checked');
+                const fromEmail = $('#fromEmail').val();
+                const fromName = $('#fromName').val() || fromEmail;
+                const toEmail = $('#toEmail').val();
+                const subject = $('#subject').val();
+                const message = $('#message').val();
+                
+                // Collect email data
+                const emailData = {
+                    smtpHost: smtpHost,
+                    smtpPort: smtpPort,
+                    smtpUsername: username,
+                    smtpPassword: password,
+                    useSSL: useSSL,
+                    from: fromEmail,
+                    fromName: fromName,
+                    to: toEmail,
+                    subject: subject,
+                    message: message
+                };
+                
+                // Send email via backend API
+                $.ajax({
+                    url: 'http://localhost:3000/api/send-email',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(emailData),
+                    success: function(response) {
+                        sendBtn.prop('disabled', false);
+                        sendBtn.html(originalText);
+                        
+                        if (response.success) {
+                            showAlert('✅ Email berhasil dikirim! Silakan cek inbox penerima.', 'success');
+                        } else {
+                            showAlert('❌ Gagal mengirim email: ' + response.message, 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        sendBtn.prop('disabled', false);
+                        sendBtn.html(originalText);
+                        showAlert('❌ Tidak dapat terhubung ke server backend. Pastikan server Node.js sudah berjalan di http://localhost:3000', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
